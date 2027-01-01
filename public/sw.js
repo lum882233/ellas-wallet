@@ -46,7 +46,10 @@ self.addEventListener('fetch', (event) => {
         const cached = (await cache.match(INDEX_URL)) || (await cache.match(BASE_PATH));
         const networkPromise = fetch(request)
           .then((res) => {
-            if (res.ok) cache.put(INDEX_URL, res.clone());
+            const ct = res.headers.get('content-type') || '';
+            if (res.ok && ct.includes('text/html')) {
+              cache.put(INDEX_URL, res.clone());
+            }
             return res;
           })
           .catch(() => null);
